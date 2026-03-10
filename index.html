@@ -1,13 +1,78 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Cube Trainer</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>BLD Trainer</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
-<p>New app</p>
+  <!-- HEADER (tap to open drawer) -->
+  <div class="header">
+    <div class="header-left">
+      <div class="logo-squares">
+        <div class="sq sq1"></div><div class="sq sq2"></div>
+        <div class="sq sq3"></div><div class="sq sq4"></div>
+      </div>
+      <span class="header-title">Cube Trainer</span>
+    </div>
+    <div class="bt-dot" id="btDot" title="Bluetooth status"></div>
+  </div>
+
+  <!-- PROGRESS BAR -->
+  <div class="top-progress">
+    <div class="top-progress-fill" id="topFill"></div>
+  </div>
+
+  <!-- COUNTER PILL -->
+  <div class="counter-wrap">
+    <div class="counter-pill" id="counterPill"><span>0</span> / 0</div>
+  </div>
+
+  <!-- MAIN CARD -->
+  <div class="main-card" onclick="onCardTap()">
+    <div class="case-badge" id="caseBadge"></div>
+
+    <div class="letters-now" id="lettersNow">—</div>
+
+    <div class="divider"></div>
+
+    <div class="bottom-info">
+      <div class="alg-line" id="algLine">tap to reveal</div>
+      <div class="next-wrap">
+        <span class="next-label">Next</span>
+        <span class="letters-next" id="lettersNext">—</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACTION BUTTONS -->
+  <div class="btn-grid">
+    <button class="btn btn-next"  onclick="nextAlg()">Next</button>
+    <button class="btn btn-reset" onclick="resetCube()">Reset Cube</button>
+  </div>
+
+  <!-- BLUETOOTH BUTTONS -->
+  <div class="bt-row">
+    <button class="btn-bt" id="btnGAN"   onclick="connectBT('GAN')">Connect GAN</button>
+    <button class="btn-bt" id="btnMoyu"  onclick="connectBT('MOYU')">Connect Moyu</button>
+  </div>
+
+  <!-- DRAWER OVERLAY (algorithm list) -->
+  <div class="overlay" id="overlay" onclick="closeDrawer(event)">
+    <div class="drawer">
+      <div class="drawer-handle"></div>
+      <div class="drawer-tabs">
+        <button class="dtab active" id="dtab-E" onclick="setType('edges',this)">Edges</button>
+        <button class="dtab"        id="dtab-C" onclick="setType('corners',this)">Corners</button>
+      </div>
+      <div class="drawer-list" id="drawerList"></div>
+      <div class="drawer-close" onclick="closeDrawerDirect()">Close</div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script src="bluetooth.js"></script>
 </body>
 </html>
