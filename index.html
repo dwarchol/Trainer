@@ -29,6 +29,7 @@
   <div class="counter-wrap">
     <div class="counter-pill" id="counterPill"><span>0</span> / 0</div>
   </div>
+  <div class="set-name-pill" id="setNamePill"></div>
 
   <!-- MAIN CARD -->
   <div class="main-card" onclick="onCardTap()">
@@ -59,20 +60,45 @@
     <button class="btn-bt" id="btnMoyu"  onclick="connectBT('MOYU')">Connect Moyu</button>
   </div>
 
-  <!-- DRAWER OVERLAY (algorithm list) -->
+  <!-- DRAWER OVERLAY -->
   <div class="overlay" id="overlay" onclick="closeDrawer(event)">
     <div class="drawer">
       <div class="drawer-handle"></div>
+
       <div class="drawer-tabs">
-        <button class="dtab active" id="dtab-E" onclick="setType('edges',this)">Edges</button>
-        <button class="dtab"        id="dtab-C" onclick="setType('corners',this)">Corners</button>
+        <button class="dtab active" id="dtab-E" onclick="drawerTab('edges',this)">Edges</button>
+        <button class="dtab"        id="dtab-C" onclick="drawerTab('corners',this)">Corners</button>
+        <button class="dtab"        id="dtab-S" onclick="drawerTab('sets',this)">Sets</button>
       </div>
-      <div class="drawer-list" id="drawerList"></div>
+
+      <!-- ALG LIST (Edges / Corners tab) -->
+      <div id="panelAlgs" class="drawer-panel">
+        <div class="drawer-list" id="drawerList"></div>
+      </div>
+
+      <!-- SETS TAB -->
+      <div id="panelSets" class="drawer-panel hidden">
+        <div class="sets-scroll">
+
+          <div class="sets-section">
+            <div class="sets-section-title">Edges <span>(buffer UF)</span></div>
+            <div class="sets-grid" id="setsGridEdges"></div>
+          </div>
+
+          <div class="sets-section">
+            <div class="sets-section-title">Corners <span>(buffer UFR)</span></div>
+            <div class="sets-grid" id="setsGridCorners"></div>
+          </div>
+
+        </div>
+      </div>
+
       <div class="drawer-close" onclick="closeDrawerDirect()">Close</div>
     </div>
   </div>
 
   <script src="app.js"></script>
   <script src="bluetooth.js"></script>
+  <script src="Cases.js"></script>
 </body>
 </html>

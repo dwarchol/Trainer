@@ -238,7 +238,7 @@ body {
   margin: 12px auto 8px; flex-shrink: 0;
 }
 .drawer-tabs {
-  display: grid; grid-template-columns: 1fr 1fr;
+  display: grid; grid-template-columns: 1fr 1fr 1fr;
   border-bottom: 1px solid #2d3f38;
   flex-shrink: 0;
 }
@@ -251,6 +251,10 @@ body {
   transition: color .15s;
 }
 .dtab.active { color: #a78bfa; border-bottom-color: #a78bfa; }
+
+/* drawer panels */
+.drawer-panel { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.drawer-panel.hidden { display: none; }
 
 .drawer-list { flex: 1; overflow-y: auto; padding: 8px; }
 .drawer-list::-webkit-scrollbar { width: 2px; }
@@ -275,3 +279,70 @@ body {
   font-size: .75rem; color: #4a6b5a; cursor: pointer;
 }
 .drawer-close:hover { color: #a0c4b0; }
+
+/* ── SETS TAB ── */
+.sets-scroll {
+  flex: 1; overflow-y: auto;
+  padding: 14px 12px;
+  display: flex; flex-direction: column; gap: 20px;
+}
+.sets-scroll::-webkit-scrollbar { width: 2px; }
+.sets-scroll::-webkit-scrollbar-thumb { background: #2d3f38; }
+
+.sets-section-title {
+  font-size: .6rem; letter-spacing: .14em; text-transform: uppercase;
+  color: #3d5048; margin-bottom: 10px;
+}
+.sets-section-title span { color: #2a3d32; }
+
+.sets-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(54px, 1fr));
+  gap: 6px;
+}
+
+.set-cell {
+  display: flex; flex-direction: column; align-items: center;
+  padding: 8px 4px 6px;
+  border-radius: 10px;
+  border: 1px solid #2d3f38;
+  background: #1a2420;
+  cursor: pointer;
+  transition: all .15s;
+  gap: 3px;
+}
+.set-cell:hover { border-color: #4a6b5a; }
+.set-cell.active { background: #21183a; border-color: #a78bfa; }
+
+.set-cell-letters {
+  font-family: 'DM Mono', monospace;
+  font-size: .8rem; font-weight: 500;
+  color: #a0c4b0;
+  letter-spacing: .04em;
+}
+.set-cell.active .set-cell-letters { color: #c4b5fd; }
+
+.set-cell-count {
+  font-size: .55rem;
+  color: #3d5048;
+  letter-spacing: .06em;
+}
+.set-cell.active .set-cell-count { color: #7c5ce888; }
+
+.set-cell-bar {
+  width: 100%; height: 2px;
+  background: #2d3f38; border-radius: 1px; overflow: hidden;
+  margin-top: 2px;
+}
+.set-cell-bar-fill {
+  height: 100%;
+  background: #22c55e;
+  border-radius: 1px;
+}
+
+/* set name pill below counter */
+.set-name-pill {
+  font-size: .58rem; color: #3d5048;
+  letter-spacing: .1em; text-transform: uppercase;
+  text-align: center; padding: 0 0 4px;
+}

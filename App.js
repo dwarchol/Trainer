@@ -1,32 +1,33 @@
 // ─── ALGORITHM DATA ──────────────────────────────────────────
+// Buffer: UF (edges), UFR (corners) — Speffz lettering
+// label format: "T1 T2" where T1/T2 are the two target stickers
 
-const EDGES = [
-    { id: 'e01', label: 'UR UB', type: 'pure', full: "U R U R' U' R U' R'", A: 'U', B: "R U R'", setup: '', t1: 'UR', t2: 'UB' },
-    { id: 'e02', label: 'DF DB', type: 'pure', full: "M' U2 M U2", A: "M'", B: 'U2', setup: '', t1: 'DF', t2: 'DB' },
-    { id: 'e03', label: 'UL UB', type: 'pure', full: "U' L U L' U L U' L'", A: "U'", B: "L U L'", setup: '', t1: 'UL', t2: 'UB' },
-    { id: 'e04', label: 'FR RD', type: 'setup', full: "R U R U R' U' R U' R' R'", A: 'U', B: "R U R'", setup: 'R', t1: 'FR', t2: 'RD' },
-    { id: 'e05', label: 'FL LD', type: 'setup', full: "L' U' L U L' U L U L", A: "U'", B: "L U L'", setup: "L'", t1: 'FL', t2: 'LD' },
-    { id: 'e06', label: 'RF DR', type: 'A9', full: "R U R' U R U' R' U'", A: "R U R'", B: 'U', setup: '', t1: 'RF', t2: 'DR' },
-    { id: 'e07', label: 'BU BD', type: 'pure', full: "U2 M' U2 M", A: 'U2', B: "M'", setup: '', t1: 'BU', t2: 'BD' },
-    { id: 'e08', label: 'LU LB', type: 'pure', full: "M U2 M' U2", A: 'M', B: 'U2', setup: '', t1: 'LU', t2: 'LB' },
-    { id: 'e09', label: 'RB BD', type: 'A9', full: "U R U' R' U' R U R'", A: 'U', B: "R U' R'", setup: '', t1: 'RB', t2: 'BD' },
-    { id: 'e10', label: 'FD DB', type: 'setup', full: "F M' U2 M U2 F'", A: "M'", B: 'U2', setup: 'F', t1: 'FD', t2: 'DB' },
-];
+// ─── SETS DEFINITION ─────────────────────────────────────────
+// Each set = { key, label, type:'edges'|'corners', filter: fn }
+// 'all-edges' and 'all-corners' are the catch-all sets.
+// Letter sets filter by the first letter of the Speffz pair (target group).
 
-const CORNERS = [
-    { id: 'c01', label: 'UBL UBR', type: 'pure', full: "R U R' U R U' R' U'", A: "R U R'", B: 'U', setup: '', t1: 'UBL', t2: 'UBR' },
-    { id: 'c02', label: 'UFL UBL', type: 'pure', full: "L' U L U' L' U' L U", A: "L'", B: "U L U'", setup: '', t1: 'UFL', t2: 'UBL' },
-    { id: 'c03', label: 'DFR DRB', type: 'pure', full: "R' D R D' R' D' R D", A: "R'", B: "D R D'", setup: '', t1: 'DFR', t2: 'DRB' },
-    { id: 'c04', label: 'DBL DFL', type: 'A9', full: "R U' R' U R U R' U'", A: "R U' R'", B: 'U', setup: '', t1: 'DBL', t2: 'DFL' },
-    { id: 'c05', label: 'DFL DBR', type: 'pure', full: "R' D' R D R' D R D'", A: "R' D' R", B: 'D', setup: '', t1: 'DFL', t2: 'DBR' },
-    { id: 'c06', label: 'UBR DBR', type: 'setup', full: "U R U' R' D R D' U R' U'", A: "R'", B: "D R D'", setup: "U R U'", t1: 'UBR', t2: 'DBR' },
-    { id: 'c07', label: 'UFL DFL', type: 'A9', full: "U' L U L' U' L' U L", A: "U' L U", B: "L'", setup: '', t1: 'UFL', t2: 'DFL' },
-    { id: 'c08', label: 'DBR DRF', type: 'pure', full: "D R' D' R D' R' D R", A: 'D', B: "R' D' R", setup: '', t1: 'DBR', t2: 'DRF' },
-];
+function makeSets(allAlgs, type) {
+    // collect unique first-letters that actually have algs
+    const letters = [...new Set(allAlgs.map(a => a.id[1].toUpperCase()))].sort();
+    const sets = [{ key: `all-${type}`, label: 'All', type, filter: () => true }];
+    letters.forEach(l => {
+        const count = allAlgs.filter(a => a.id[1].toUpperCase() === l).length;
+        sets.push({ key: `${type[0]}${l}`, label: l, type, filter: a => a.id[1].toUpperCase() === l, count });
+    });
+    return sets;
+}
+
+// Built lazily after data is defined — see window.onload
+let EDGE_SETS = [];
+let CORNER_SETS = [];
+let ALL_SETS = [];
 
 // ─── STATE ───────────────────────────────────────────────────
 
-let tab = 'edges';
+let tab = 'edges';   // which alg-list tab is active: 'edges' | 'corners'
+let drawerView = 'edges';   // which drawer panel: 'edges' | 'corners' | 'sets'
+let activeSetKey = 'all-edges';
 let filteredAlgs = [];
 let currentIdx = 0;
 let revealed = false;
@@ -38,6 +39,10 @@ let stats = JSON.parse(localStorage.getItem('bld_s') || '{"a":0,"c":0}');
 // ─── INIT ────────────────────────────────────────────────────
 
 window.onload = () => {
+    EDGE_SETS = makeSets(EDGES, 'edges');
+    CORNER_SETS = makeSets(CORNERS, 'corners');
+    ALL_SETS = [...EDGE_SETS, ...CORNER_SETS];
+
     buildFiltered();
     pickIdx(0);
 
@@ -49,8 +54,16 @@ window.onload = () => {
     document.querySelector('.header').addEventListener('click', openDrawer);
 };
 
+function activeSetObj() {
+    return ALL_SETS.find(s => s.key === activeSetKey) || ALL_SETS[0];
+}
+
 function buildFiltered() {
-    filteredAlgs = tab === 'edges' ? [...EDGES] : [...CORNERS];
+    const s = activeSetObj();
+    const base = s.type === 'corners' ? CORNERS : EDGES;
+    filteredAlgs = base.filter(s.filter);
+    // sync tab to match set type
+    tab = s.type;
 }
 
 function pickIdx(idx) {
@@ -60,7 +73,7 @@ function pickIdx(idx) {
     drilling = false;
     moveIdx = 0;
     render();
-    renderDrawer();
+    renderDrawerAlgs();
 }
 
 function current() { return filteredAlgs[currentIdx] || null; }
@@ -82,11 +95,16 @@ function render() {
     badge.textContent = `${currentIdx + 1}/${filteredAlgs.length}`;
     badge.className = 'case-badge' + (learned.has(cur.id) ? ' learned-mark' : '');
 
+    const learnedInSet = filteredAlgs.filter(a => learned.has(a.id)).length;
     document.getElementById('counterPill').innerHTML =
-        `<span>${learned.size}</span> / ${filteredAlgs.length}`;
-
+        `<span>${learnedInSet}</span> / ${filteredAlgs.length}`;
     document.getElementById('topFill').style.width =
-        (learned.size / filteredAlgs.length * 100) + '%';
+        (learnedInSet / filteredAlgs.length * 100) + '%';
+
+    const s = activeSetObj();
+    document.getElementById('setNamePill').textContent =
+        (s.type === 'edges' ? 'Edges' : 'Corners') +
+        (s.label === 'All' ? ' · All cases' : ` · Set ${s.label}`);
 }
 
 function renderAlgLine(alg) {
@@ -107,17 +125,14 @@ function renderAlgLine(alg) {
 
     moves.forEach((m, i) => {
         const sp = document.createElement('span');
-
         if (drilling && i < moveIdx) sp.className = 'mv-done';
         else if (drilling && i === moveIdx) sp.className = 'mv-cur';
-
         if (!drilling) {
             if (i < aLen) sp.style.color = '#93c5fd';
             else if (i < aLen + bLen) sp.style.color = '#c4b5fd';
             else if (i < aLen * 2 + bLen) sp.style.color = 'rgba(147,197,253,.45)';
             else sp.style.color = 'rgba(196,181,253,.45)';
         }
-
         sp.textContent = m + ' ';
         el.appendChild(sp);
     });
@@ -126,45 +141,32 @@ function renderAlgLine(alg) {
 // ─── INTERACTIONS ────────────────────────────────────────────
 
 function onCardTap() {
-    if (!revealed) {
-        revealed = true;
-        render();
-    } else {
-        markLearnedAndNext();
-    }
+    if (!revealed) { revealed = true; render(); }
+    else { markLearnedAndNext(); }
 }
 
 function markLearnedAndNext() {
     const cur = current();
     if (!cur) return;
-    if (!learned.has(cur.id)) {
-        learned.add(cur.id);
-        stats.c++;
-        save();
-    }
+    if (!learned.has(cur.id)) { learned.add(cur.id); stats.c++; save(); }
     nextAlg();
 }
 
-function nextAlg() {
-    stats.a++;
-    save();
-    pickIdx(currentIdx + 1);
-}
+function nextAlg() { stats.a++; save(); pickIdx(currentIdx + 1); }
 
 function resetCube() {
     const pf = document.getElementById('topFill');
     pf.style.background = '#f87171';
     setTimeout(() => { pf.style.background = ''; }, 400);
-    drilling = false;
-    moveIdx = 0;
-    revealed = false;
+    drilling = false; moveIdx = 0; revealed = false;
     render();
 }
 
 // ─── DRAWER ──────────────────────────────────────────────────
 
 function openDrawer() {
-    renderDrawer();
+    renderDrawerAlgs();
+    renderSetsGrid();
     document.getElementById('overlay').classList.add('open');
 }
 
@@ -176,19 +178,46 @@ function closeDrawerDirect() {
     document.getElementById('overlay').classList.remove('open');
 }
 
-function setType(t, btn) {
-    tab = t;
+// Switch between Edges / Corners / Sets tabs inside the drawer
+function drawerTab(view, btn) {
+    drawerView = view;
     document.querySelectorAll('.dtab').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
-    buildFiltered();
-    pickIdx(0);
-    renderDrawer();
+
+    document.getElementById('panelAlgs').classList.toggle('hidden', view === 'sets');
+    document.getElementById('panelSets').classList.toggle('hidden', view !== 'sets');
+
+    if (view === 'sets') {
+        renderSetsGrid();
+    } else {
+        // switching alg tab also changes the active set to "all" for that type
+        selectSet(view === 'edges' ? 'all-edges' : 'all-corners');
+    }
 }
 
-function renderDrawer() {
+// Called when user picks a set cell in the Sets grid
+function selectSet(key) {
+    activeSetKey = key;
+    buildFiltered();
+    pickIdx(0);
+    renderDrawerAlgs();
+    renderSetsGrid();
+    // switch alg panel tab to match
+    const s = activeSetObj();
+    const targetView = s.type;
+    if (drawerView !== 'sets') {
+        document.querySelectorAll('.dtab').forEach(b => b.classList.remove('active'));
+        const tabId = targetView === 'edges' ? 'dtab-E' : 'dtab-C';
+        document.getElementById(tabId).classList.add('active');
+        drawerView = targetView;
+        document.getElementById('panelAlgs').classList.remove('hidden');
+        document.getElementById('panelSets').classList.add('hidden');
+    }
+}
+
+function renderDrawerAlgs() {
     const list = document.getElementById('drawerList');
     list.innerHTML = '';
-
     filteredAlgs.forEach((alg, i) => {
         const d = document.createElement('div');
         d.className = `drow${i === currentIdx ? ' active' : ''}${learned.has(alg.id) ? ' done' : ''}`;
@@ -200,6 +229,36 @@ function renderDrawer() {
       </div>
       ${learned.has(alg.id) ? '<span class="drow-check">✓</span>' : ''}`;
         list.appendChild(d);
+    });
+}
+
+function renderSetsGrid() {
+    renderSetGridFor('setsGridEdges', EDGE_SETS);
+    renderSetGridFor('setsGridCorners', CORNER_SETS);
+}
+
+function renderSetGridFor(elId, sets) {
+    const base = sets[0].type === 'edges' ? EDGES : CORNERS;
+    const el = document.getElementById(elId);
+    el.innerHTML = '';
+
+    sets.forEach(s => {
+        const algsInSet = base.filter(s.filter);
+        const learnedCount = algsInSet.filter(a => learned.has(a.id)).length;
+        const total = algsInSet.length;
+        const pct = total ? (learnedCount / total * 100) : 0;
+        const isActive = s.key === activeSetKey;
+
+        const cell = document.createElement('div');
+        cell.className = 'set-cell' + (isActive ? ' active' : '');
+        cell.onclick = () => selectSet(s.key);
+        cell.innerHTML = `
+      <div class="set-cell-letters">${s.label}</div>
+      <div class="set-cell-count">${learnedCount}/${total}</div>
+      <div class="set-cell-bar">
+        <div class="set-cell-bar-fill" style="width:${pct}%"></div>
+      </div>`;
+        el.appendChild(cell);
     });
 }
 
